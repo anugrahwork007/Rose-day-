@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rose Day Surprise ❤️</title>
+<style>
+body, html {
+  margin:0; padding:0;
+  width:100%; height:100%;
+  font-family:-apple-system, BlinkMacSystemFont, sans-serif;
+  overflow:hidden; background:#ffe6e6;
+  transition: background 0.5s ease;
+}
+.screen { display:none; width:100%; height:100%; justify-content:center; align-items:center; flex-direction:column; position:relative;}
+.active { display:flex; animation: fadeIn 1s ease; }
+@keyframes fadeIn {0%{opacity:0} 100%{opacity:1}}
+canvas { position:absolute; top:0; left:0; width:100%; height:100%; z-index:1; }
+button { padding:14px 20px; margin:8px; border:none; border-radius:16px;
+  font-size:16px; background:#ff4b6e; color:white; z-index:3; box-shadow:0 0 15px #ff4b6eaa; transition:0.3s; }
+button:hover { transform:scale(1.05); cursor:pointer; }
+#emojis { position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:5;}
+.message { position:absolute; top:30%; font-size:40px; color:#ff0066; font-weight:bold; text-align:center; width:100%; z-index:6;}
+</style>
+</head>
+<body>
+
+<!-- SCRIBBLE INTRO -->
+<div id="intro" class="screen active">
+  <h1 style="font-size:28px;color:#ff0066; z-index:2; position:relative;">Hello Pretty Lady ❤️</h1>
+  <p style="color:#ff3366; z-index:2; position:relative;">Scribble for 5 seconds to start…</p>
+  <canvas id="scribble"></canvas>
+</div>
+
+<!-- LOVE QUESTION -->
+<div id="loveQ" class="screen">
+  <h2 style="color:#ff0066; margin-bottom:20px;">Do you love me?</h2>
+  <button id="yesBtn">Yes</button>
+  <button id="noBtn">No</button>
+</div>
+
+<!-- QUIZ SCREEN -->
+<div id="quiz" class="screen">
+  <h2 id="question"></h2>
+  <div id="answers"></div>
+  <div class="message" id="msg"></div>
+</div>
+
+<!-- FINAL PAGE -->
+<div id="final" class="screen">
+  <canvas id="finalCanvas"></canvas>
+  <div id="emojis"></div>
+</div>
+
+<script>
+// ================= SCRIBBLE =================
+const canvas = document.getElementById('scribble');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+ctx.strokeStyle = "#ff4b6e"; ctx.lineWidth = 5; ctx.lineCap = 'round';
+let drawing=false;
+canvas.addEventListener('mousedown',()=>drawing=true);
+canvas.addEventListener('mouseup',()=>drawing=false);
+canvas.addEventListener('mousemove', draw);
+canvas.addEventListener('touchstart',()=>drawing=true);
+canvas.addEventListener('touchend',()=>drawing=false);
+canvas.addEventListener('touchmove', draw);
+function draw(e){
+  e.preventDefault();
+  let x = e.clientX || e.touches[0].clientX;
+  let y = e.clientY || e.touches[0].clientY;
+  if(drawing){ ctx.lineTo(x,y); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x,y); }
+}
+// 5-second timer then show love question
+setTimeout(()=>{ showLoveQuestion(); },5000);
+function showLoveQuestion(){
+  document.getElementById('intro').classList.remove('active');
+  document.getElementById('loveQ').classList.add('active');
+}
+
+// ================= LOVE QUESTION =================
+const loveScreen = document.getElementById('loveQ');
+const yesBtn = document.getElementById('yesBtn');
+const noBtn = document.getElementById('noBtn');
+yesBtn.onclick = ()=>{ alert("Anugrah loves you a lot ❤️ You are my Princess"); loveScreen.classList.remove('active'); startQuiz(); };
+noBtn.onclick = ()=>{ alert("You have to click it 10,000 times to prove you don't love me 😈 ... better click YES"); moveNoButton(); };
+function moveNoButton(){
+  const x=Math.random()*(window.innerWidth-100);
+  const y=Math.random()*(window.innerHeight-50);
+  noBtn.style.position='absolute';
+  noBtn.style.left=x+'px';
+  noBtn.style.top=y+'px';
+}
+
+// ================= QUIZ =================
+const questions = [
+  { type:"slider", q:"Do you know how much I love you ?", correct:100 },
+  { type:"mcq", q:"Who is Anugrah going to marry?", options:["Satvika","Anugrah Girlfriend","Anushka Kandalgaonkar Daughter","Siddhant Kandalgaonkars Sister"], correct:"any" },
+  { type:"mcq", q:"What part of you do you think Anugrah likes the most", options:["Neck","Nose","Waist","Feet"], correct:"Nose" },
+  { type:"mcq", q:"What do you think Anugrah misses most being away from you", options:["Night Rides In Car","Midnight Meals","Party Nights","Food Dates"], correct:"Food Dates" },
+  { type:"slider", q:"How much Anugrah misses you", correct:100 }
+];
+let current=0;
+function startQuiz(){ document.getElementById('quiz').classList.add('active'); loadQuestion(); }
+function loadQuestion(){
+  document.getElementById('msg').innerText="";
+  const q=questions[current];
+  document.getElementById('question').innerText=q.q;
+  const container = document.getElementById('answers');
+  container.innerHTML="";
+  if(q.type==='slider'){
+    const slider=document.createElement('input');
+    slider.type='range'; slider.min=0; slider.max=100; slider.value=50;
+    const value=document.createElement('p'); value.innerText="50";
+    slider.oninput=()=> value.innerText=slider.value;
+    const btn=document.createElement('button'); btn.innerText='Submit';
+    btn.onclick=()=> checkSlider(parseInt(slider.value));
+    container.appendChild(slider); container.appendChild(value); container.appendChild(btn);
+  }
+  if(q.type==='mcq'){
+    q.options.forEach(opt=>{
+      const b=document.createElement('button');
+      b.innerText=opt;
+      b.onclick=()=> checkMCQ(opt);
+      container.appendChild(b);
+    });
+  }
+}
+function checkSlider(val){ if(val===questions[current].correct) correctFlow(); else wrongFlow(); }
+function checkMCQ(opt){ if(questions[current].correct==='any') correctFlow(); else if(opt===questions[current].correct) correctFlow(); else wrongFlow(); }
+function wrongFlow(){
+  document.getElementById('msg').innerText='Wrong 😈 Try Again!';
+  document.body.style.background='#ffcccc';
+  setTimeout(()=>document.body.style.background='#ffe6e6',500);
+}
+const compliments = ["Good girl","Nice one","Sweetie","My Cutipie","My Babygirl","Meri Jigar ka Piece"];
+function correctFlow(){
+  const msg = document.getElementById('msg');
+  msg.innerText=compliments[Math.floor(Math.random()*compliments.length)];
+  document.body.style.background='#ff99aa';
+  spawnEmojis();
+  setTimeout(()=>document.body.style.background='#ffe6e6',1000);
+  current++;
+  setTimeout(()=>{
+    if(current<questions.length) loadQuestion();
+    else showFinal();
+  },1200);
+}
+
+// ================= EMOJIS =================
+function spawnEmojis(){
+  const container = document.getElementById('emojis');
+  for(let i=0;i<15;i++){
+    const emojis = ['❤️','💋','🌹'];
+    const e = document.createElement('div'); e.className='emoji';
+    e.innerText = emojis[Math.floor(Math.random()*emojis.length)];
+    e.style.left = Math.random()*window.innerWidth + 'px';
+    e.style.top = Math.random()*window.innerHeight + 'px';
+    e.style.fontSize = (40+Math.random()*30) + 'px';
+    container.appendChild(e);
+    let top = parseInt(e.style.top);
+    const fall = setInterval(()=>{
+      top += 1 + Math.random()*3;
+      e.style.top = top+'px';
+      e.style.left = parseInt(e.style.left) + Math.sin(top/50)*3 + 'px';
+      if(top>window.innerHeight){ clearInterval(fall); e.remove(); }
+    },20);
+  }
+  setTimeout(spawnEmojis,500);
+}
+
+// ================= FINAL PAGE =================
+function showFinal(){
+  document.getElementById('quiz').classList.remove('active');
+  document.getElementById('final').classList.add('active');
+
+  const fCanvas = document.getElementById('finalCanvas');
+  fCanvas.width = window.innerWidth; fCanvas.height = window.innerHeight;
+  const fCtx = fCanvas.getContext('2d');
+  fCtx.strokeStyle='#ff0066'; fCtx.lineWidth=3;
+
+  // Simple big rose with pencil animation
+  let t=0;
+  function drawRose(){
+    t+=0.05;
+    fCtx.clearRect(0,0,fCanvas.width,fCanvas.height);
+    fCtx.beginPath();
+    for(let i=0;i<360;i++){
+      const angle = i * Math.PI/180;
+      const r = 100*Math.sin(5*angle);
+      const x = fCanvas.width/2 + r*Math.cos(angle);
+      const y = fCanvas.height/2 + r*Math.sin(angle);
+      if(i===0) fCtx.moveTo(x,y); else fCtx.lineTo(x,y);
+    }
+    fCtx.stroke();
+    if(t<1){ requestAnimationFrame(drawRose); }
+    else drawText();
+  }
+  function drawText(){
+    fCtx.font='60px cursive'; fCtx.fillStyle='#ff0066';
+    fCtx.fillText('I LOVE YOU', fCanvas.width/2-170, fCanvas.height/2+180);
+  }
+  drawRose();
+}
+</script>
+</body>
+</html>
